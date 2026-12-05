@@ -1,0 +1,69 @@
+
+@EnquiryManagement.API_HostAddress = https://localhost:7132
+
+### Get all services
+GET {{EnquiryManagement.API_HostAddress}}/api/Services
+Accept: application/json
+
+### Get service by ID
+GET {{EnquiryManagement.API_HostAddress}}/api/Services/1
+Accept: application/json
+
+### Add a new service
+POST {{EnquiryManagement.API_HostAddress}}/api/Services
+Content-Type: application/json
+
+{
+  "serviceName": "Software Testing",
+  "description": "Software testing and quality assurance services",
+  "isActive": true
+}
+
+
+
+### Update a service
+PUT {{EnquiryManagement.API_HostAddress}}/api/Services/4
+Content-Type: application/json
+
+{
+  "serviceName": "Manual Testing",
+  "description": "Manual software testing services",
+  "isActive": true
+}
+
+
+
+### Delete a service
+DELETE {{EnquiryManagement.API_HostAddress}}/api/Services/4
+
+
+
+### Add a new enquiry
+POST {{EnquiryManagement.API_HostAddress}}/api/Enquiries
+Content-Type: application/json
+
+{
+  "customerName": "Rahul Sharma",
+  "email": "rahul@gmail.com",
+  "mobile": "9876543210",
+  "serviceId": 1,
+  "message": "I want to develop a business website"
+}
+
+
+
+### Delete an enquiry
+DELETE {{EnquiryManagement.API_HostAddress}}/api/Enquiries/1
+
+
+  ### Add test enquiry
+POST {{EnquiryManagement.API_HostAddress}}/api/Enquiries
+Content-Type: application/json
+
+{
+  "customerName": "Rahul Sharma",
+  "email": "rahul@gmail.com",
+  "mobile": "9876543210",
+  "serviceId": 1,
+  "message": "I need a website for my business"
+}

@@ -1,0 +1,38 @@
+# Angular
+**/node_modules/
+**/dist/
+**/.angular/cache/
+**/coverage/
+
+# Angular local files
+**/.env
+**/.env.*
+!**/.env.example
+
+# .NET build files
+**/bin/
+**/obj/
+**/.vs/
+**/TestResults/
+**/publish/
+
+# Visual Studio
+*.user
+*.suo
+*.pdb
+*.cache
+*.sln.docstates
+
+# Sensitive configuration
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/secrets.json
+*.pfx
+*.publishsettings
+*.pubxml.user
+
+# Editors and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

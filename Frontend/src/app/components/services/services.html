@@ -1,0 +1,141 @@
+
+<div class="services-page">
+
+  <!-- Page Heading -->
+  <div class="page-heading">
+    <div>
+      <h1>Services</h1>
+      <p>Manage all services offered by your business.</p>
+    </div>
+
+    @if (authService.isAdmin()) {
+      <button class="add-button" (click)="openForm()">
+        + Add Service
+      </button>
+    }
+  </div>
+
+  <!-- Add / Edit Service Form (ADMIN ONLY) -->
+  @if (authService.isAdmin() && showForm) {
+    <div class="form-card">
+
+      <h2>
+        {{ editingServiceId !== null ? 'Edit Service' : 'Add New Service' }}
+      </h2>
+
+      <p class="form-description">
+        Enter the details of the service.
+      </p>
+
+      <div class="form-group">
+        <label>Service Name</label>
+        <input
+          type="text"
+          placeholder="Enter service name"
+          [(ngModel)]="serviceName">
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea
+          rows="4"
+          placeholder="Enter service description"
+          [(ngModel)]="description"></textarea>
+      </div>
+
+      <div class="form-group checkbox-group">
+        <input
+          type="checkbox"
+          id="isActive"
+          [(ngModel)]="isActive">
+
+        <label for="isActive">Active Service</label>
+      </div>
+
+      <div class="form-actions">
+        <button class="cancel-button" (click)="closeForm()">
+          Cancel
+        </button>
+
+        <button class="save-button" (click)="saveService()">
+          {{ editingServiceId !== null ? 'Update Service' : 'Save Service' }}
+        </button>
+      </div>
+
+    </div>
+  }
+
+  <!-- Services Table -->
+  <div class="services-card">
+
+    <div class="table-heading">
+      <h2>All Services</h2>
+      <span>{{ services().length }} services found</span>
+    </div>
+
+    <div class="table-container">
+      <table>
+
+        <thead>
+          <tr>
+            <th>Service ID</th>
+            <th>Service Name</th>
+            <th>Description</th>
+            <th>Status</th>
+
+            @if (authService.isAdmin()) {
+              <th>Actions</th>
+            }
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (service of services(); track service.serviceId) {
+            <tr>
+              <td>{{ service.serviceId }}</td>
+              <td>{{ service.serviceName }}</td>
+              <td>{{ service.description }}</td>
+
+              <td>
+                @if (service.isActive) {
+                  <span class="status active">Active</span>
+                } @else {
+                  <span class="status inactive">Inactive</span>
+                }
+              </td>
+
+              @if (authService.isAdmin()) {
+                <td>
+                  <button
+                    class="edit-button"
+                    (click)="editService(service)">
+                    Edit
+                  </button>
+
+                  <button
+                    class="delete-button"
+                    (click)="deleteService(service.serviceId)">
+                    Delete
+                  </button>
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td
+                [attr.colspan]="authService.isAdmin() ? 5 : 4"
+                style="text-align: center;">
+                No services available.
+              </td>
+            </tr>
+          }
+
+        </tbody>
+
+      </table>
+    </div>
+
+  </div>
+
+</div>

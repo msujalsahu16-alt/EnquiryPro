@@ -1,0 +1,583 @@
+
+<div class="enquiries-page">
+
+  <!-- Page Heading -->
+  <div class="page-heading">
+    <div>
+      <h1>Enquiries</h1>
+      <p>Manage and track customer enquiries</p>
+    </div>
+
+    <button type="button" class="add-button" (click)="openForm()">
+      + Add Enquiry
+    </button>
+  </div>
+
+  <!-- Add / Edit Enquiry Form -->
+  @if (showForm) {
+    <div class="form-card">
+      <h2>
+        {{ editingEnquiryId !== null ? 'Edit Enquiry' : 'Add New Enquiry' }}
+      </h2>
+
+      <p class="form-description">
+        Enter customer enquiry details below.
+      </p>
+
+      @if (saveErrorMessage()) {
+        <div class="error-message">
+          {{ saveErrorMessage() }}
+        </div>
+      }
+
+      <div class="form-group">
+        <label>Customer Name *</label>
+        <input
+          type="text"
+          [(ngModel)]="customerName"
+          maxlength="100"
+          placeholder="Enter customer name"
+          [class.invalid]="submitted && !!nameError">
+
+        @if (nameError) {
+          <small class="error-message">{{ nameError }}</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Email *</label>
+        <input
+          type="text"
+          [(ngModel)]="email"
+          maxlength="150"
+          placeholder="Enter email"
+          [class.invalid]="submitted && !!emailError">
+
+        @if (emailError) {
+          <small class="error-message">{{ emailError }}</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Mobile *</label>
+        <input
+          type="text"
+          [(ngModel)]="mobile"
+          maxlength="10"
+          inputmode="numeric"
+          placeholder="Enter 10-digit mobile number"
+          [class.invalid]="submitted && !!mobileError">
+
+        @if (mobileError) {
+          <small class="error-message">{{ mobileError }}</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Select Service *</label>
+        <select
+          [(ngModel)]="serviceId"
+          [class.invalid]="submitted && !!serviceError">
+
+          <option [ngValue]="0">-- Select Service --</option>
+
+          @for (service of services(); track service.serviceId) {
+            <option [ngValue]="service.serviceId">
+              {{ service.serviceName }}
+            </option>
+          }
+        </select>
+
+        @if (serviceError) {
+          <small class="error-message">{{ serviceError }}</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Message</label>
+        <textarea
+          [(ngModel)]="message"
+          rows="4"
+          maxlength="1000"
+          placeholder="Enter your message"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="cancel-button"
+          [disabled]="isSaving()"
+          (click)="closeForm()">
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="save-button"
+          [disabled]="isSaving()"
+          (click)="saveEnquiry()">
+
+          @if (isSaving()) {
+            Saving...
+          } @else {
+            {{ editingEnquiryId !== null ? 'Update Enquiry' : 'Save Enquiry' }}
+          }
+
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Enquiries Table Card -->
+  <div class="enquiries-card">
+
+    <div class="table-heading">
+      <h2>All Enquiries</h2>
+      <span>
+        Showing {{ filteredEnquiries().length }} of {{ enquiries().length }} enquiries
+      </span>
+    </div>
+
+    <!-- Loading and Error Messages -->
+    @if (isLoading()) {
+      <div class="loading-message">
+        Loading enquiries, please wait...
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="error-message">
+        {{ errorMessage() }}
+
+        <button
+          type="button"
+          class="retry-button"
+          (click)="loadEnquiries()">
+          Retry
+        </button>
+      </div>
+    }
+
+    <!-- Delete Error Message -->
+    @if (deleteErrorMessage()) {
+      <div class="error-message">
+        {{ deleteErrorMessage() }}
+
+        <button
+          type="button"
+          class="retry-button"
+          (click)="deleteErrorMessage.set('')">
+          Close
+        </button>
+      </div>
+    }
+
+    <!-- Status Update Error Message -->
+    @if (statusErrorMessage()) {
+      <div class="error-message">
+        {{ statusErrorMessage() }}
+
+        <button
+          type="button"
+          class="retry-button"
+          (click)="statusErrorMessage.set('')">
+          Close
+        </button>
+      </div>
+    }
+
+    <!-- Search and Filters -->
+    <div class="filter-section">
+
+      <div class="search-box">
+        <label>Search Enquiries</label>
+        <input
+          type="text"
+          [ngModel]="searchText()"
+          (ngModelChange)="onSearchChange($event)"
+          placeholder="Search name, email or mobile...">
+      </div>
+
+      <div class="service-filter">
+        <label>Filter by Service</label>
+        <select
+          [ngModel]="selectedServiceFilter()"
+          (ngModelChange)="onServiceFilterChange($event === '' ? null : +$event)">
+
+          <option value="">All Services</option>
+
+          @for (service of services(); track service.serviceId) {
+            <option [value]="service.serviceId">
+              {{ service.serviceName }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="service-filter">
+        <label>Filter by Status</label>
+        <select
+          [ngModel]="selectedStatusFilter()"
+          (ngModelChange)="onStatusFilterChange($event)">
+
+          <option value="">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button
+          type="button"
+          class="reset-filter-button"
+          (click)="resetFilters()">
+          Reset
+        </button>
+
+        <button
+          type="button"
+          class="export-button"
+          (click)="exportToCSV()">
+          ↓ Export CSV
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Enquiries Table -->
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+
+            <th>
+              <div class="sort-header">
+                <button type="button" class="sort-trigger"
+                  (click)="toggleSortMenu('customerName')">
+                  Customer Name
+                  <span>⌄</span>
+                </button>
+
+                @if (sortMenuColumn() === 'customerName') {
+                  <div class="sort-dropdown">
+                    <button type="button"
+                      (click)="applySort('customerName', 'asc')">
+                      A–Z
+                    </button>
+                    <button type="button"
+                      (click)="applySort('customerName', 'desc')">
+                      Z–A
+                    </button>
+                  </div>
+                }
+              </div>
+            </th>
+
+            <th>
+              <div class="sort-header">
+                <button type="button" class="sort-trigger"
+                  (click)="toggleSortMenu('email')">
+                  Email
+                  <span>⌄</span>
+                </button>
+
+                @if (sortMenuColumn() === 'email') {
+                  <div class="sort-dropdown">
+                    <button type="button"
+                      (click)="applySort('email', 'asc')">
+                      A–Z
+                    </button>
+                    <button type="button"
+                      (click)="applySort('email', 'desc')">
+                      Z–A
+                    </button>
+                  </div>
+                }
+              </div>
+            </th>
+
+            <th>
+              <div class="sort-header">
+                <button type="button" class="sort-trigger"
+                  (click)="toggleSortMenu('mobile')">
+                  Mobile
+                  <span>⌄</span>
+                </button>
+
+                @if (sortMenuColumn() === 'mobile') {
+                  <div class="sort-dropdown">
+                    <button type="button"
+                      (click)="applySort('mobile', 'asc')">
+                      Low–High
+                    </button>
+                    <button type="button"
+                      (click)="applySort('mobile', 'desc')">
+                      High–Low
+                    </button>
+                  </div>
+                }
+              </div>
+            </th>
+
+            <th>
+              <div class="sort-header">
+                <button type="button" class="sort-trigger"
+                  (click)="toggleSortMenu('serviceName')">
+                  Service
+                  <span>⌄</span>
+                </button>
+
+                @if (sortMenuColumn() === 'serviceName') {
+                  <div class="sort-dropdown">
+                    <button type="button"
+                      (click)="applySort('serviceName', 'asc')">
+                      A–Z
+                    </button>
+                    <button type="button"
+                      (click)="applySort('serviceName', 'desc')">
+                      Z–A
+                    </button>
+                  </div>
+                }
+              </div>
+            </th>
+
+            <th>Status</th>
+            <th>Message</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (isLoading()) {
+            <tr>
+              <td colspan="8" style="text-align: center;">
+                Loading enquiries...
+              </td>
+            </tr>
+          } @else if (errorMessage()) {
+            <tr>
+              <td colspan="8" style="text-align: center;">
+                Enquiries could not be loaded.
+              </td>
+            </tr>
+          } @else {
+            @for (enquiry of paginatedEnquiries(); track enquiry.enquiryId) {
+              <tr>
+                <td>{{ enquiry.enquiryId }}</td>
+                <td>{{ enquiry.customerName }}</td>
+                <td>{{ enquiry.email }}</td>
+                <td>{{ enquiry.mobile }}</td>
+                <td>{{ enquiry.serviceName }}</td>
+
+                <!-- Status -->
+                <td>
+                  <select
+                    class="status-select"
+                    [ngModel]="enquiry.status"
+                    [disabled]="isUpdatingStatus() || isDeleting()"
+                    [ngClass]="{
+                      'status-pending': enquiry.status === 'Pending',
+                      'status-progress': enquiry.status === 'In Progress',
+                      'status-completed': enquiry.status === 'Completed'
+                    }"
+                    (ngModelChange)="changeEnquiryStatus(enquiry, $event)">
+
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+
+                  </select>
+
+                  @if (isUpdatingStatus() && updatingStatusId() === enquiry.enquiryId) {
+                    <small>Updating...</small>
+                  }
+                </td>
+
+                <td>{{ enquiry.message || '-' }}</td>
+
+                <td>
+                  <button
+                    type="button"
+                    class="view-button"
+                    (click)="viewEnquiry(enquiry)">
+                    View
+                  </button>
+
+                  <button
+                    type="button"
+                    class="edit-button"
+                    (click)="editEnquiry(enquiry)">
+                    Edit
+                  </button>
+
+                  <!-- Delete button visible only to Admin -->
+                  @if (isAdmin()) {
+                    <button
+                      type="button"
+                      class="delete-button"
+                      [disabled]="isDeleting()"
+                      (click)="deleteEnquiry(enquiry.enquiryId)">
+
+                      @if (isDeleting() && deletingEnquiryId() === enquiry.enquiryId) {
+                        Deleting...
+                      } @else {
+                        Delete
+                      }
+
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" style="text-align: center;">
+                  No matching enquiries found.
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div class="pagination-section">
+
+      <div class="pagination-info">
+        Showing {{ startRecord() }}–{{ endRecord() }}
+        of {{ filteredEnquiries().length }} records
+      </div>
+
+      <div class="pagination-size">
+        <label>Rows per page:</label>
+
+        <select
+          [ngModel]="pageSize()"
+          (ngModelChange)="changePageSize(+$event)">
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+        </select>
+      </div>
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="currentPage() === 1"
+          (click)="previousPage()">
+          Previous
+        </button>
+
+        @for (page of pageNumbers(); track page) {
+          <button
+            type="button"
+            class="pagination-button"
+            [class.active-page]="currentPage() === page"
+            (click)="goToPage(page)">
+            {{ page }}
+          </button>
+        }
+
+        <button
+          type="button"
+          class="pagination-button"
+          [disabled]="currentPage() === totalPages()"
+          (click)="nextPage()">
+          Next
+        </button>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Enquiry Details Popup -->
+  @if (selectedEnquiry) {
+    <div class="modal-overlay" (click)="closeDetails()">
+
+      <div
+        class="details-modal"
+        (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <h2>Enquiry Details</h2>
+            <p>Complete customer enquiry information</p>
+          </div>
+
+          <button
+            type="button"
+            class="modal-close"
+            (click)="closeDetails()">
+            ×
+          </button>
+        </div>
+
+        <div class="enquiry-id-box">
+          <span>ENQUIRY ID</span>
+          <strong>#{{ selectedEnquiry.enquiryId }}</strong>
+        </div>
+
+        <div class="details-grid">
+
+          <div class="detail-item">
+            <label>Customer Name</label>
+            <p>{{ selectedEnquiry.customerName }}</p>
+          </div>
+
+          <div class="detail-item">
+            <label>Email Address</label>
+            <p>{{ selectedEnquiry.email }}</p>
+          </div>
+
+          <div class="detail-item">
+            <label>Mobile Number</label>
+            <p>{{ selectedEnquiry.mobile }}</p>
+          </div>
+
+          <div class="detail-item">
+            <label>Service</label>
+            <p>{{ selectedEnquiry.serviceName }}</p>
+          </div>
+
+          <div class="detail-item">
+            <label>Status</label>
+            <p>
+              <span
+                class="status-badge"
+                [ngClass]="{
+                  'status-pending': selectedEnquiry.status === 'Pending',
+                  'status-progress': selectedEnquiry.status === 'In Progress',
+                  'status-completed': selectedEnquiry.status === 'Completed'
+                }">
+                {{ selectedEnquiry.status }}
+              </span>
+            </p>
+          </div>
+
+        </div>
+
+        <div class="message-detail">
+          <label>Enquiry Message</label>
+          <p>{{ selectedEnquiry.message || 'No message provided.' }}</p>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="modal-done-button"
+            (click)="closeDetails()">
+            Close
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>

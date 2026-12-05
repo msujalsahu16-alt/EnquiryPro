@@ -1,0 +1,119 @@
+
+<div class="app-container">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-logo">E</div>
+
+      <div class="brand-info">
+        <h2>EnquiryPro</h2>
+        <span>Management System</span>
+      </div>
+    </div>
+
+    <div class="menu-heading">
+      MAIN MENU
+    </div>
+
+    <nav class="sidebar-nav">
+
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="active"
+        class="nav-link">
+
+        <span class="nav-icon">▦</span>
+        <span>Dashboard</span>
+
+      </a>
+
+      <a
+        routerLink="/services"
+        routerLinkActive="active"
+        class="nav-link">
+
+        <span class="nav-icon">▣</span>
+        <span>Services</span>
+
+      </a>
+
+      <a
+        routerLink="/enquiries"
+        routerLinkActive="active"
+        class="nav-link">
+
+        <span class="nav-icon">▤</span>
+        <span>Enquiries</span>
+
+      </a>
+
+      <!-- Admin Only Navigation -->
+      @if (authService.isAdmin()) {
+        <a
+          routerLink="/staff-management"
+          routerLinkActive="active"
+          class="nav-link">
+
+          <span class="nav-icon">♙</span>
+          <span>Staff Management</span>
+
+        </a>
+      }
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <div class="profile-avatar">
+        {{ currentUser?.fullName?.charAt(0) || 'U' }}
+      </div>
+
+      <div class="profile-info">
+        <h4>{{ currentUser?.fullName }}</h4>
+        <span>{{ currentUser?.role }}</span>
+      </div>
+
+      <button
+        class="logout-button"
+        (click)="logout()"
+        title="Logout">
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Top Header -->
+    <header class="topbar">
+
+      <div>
+        <h3>Enquiry Management</h3>
+        <p>Manage your business enquiries efficiently</p>
+      </div>
+
+      <div class="topbar-right">
+
+        <div class="status-indicator"></div>
+
+        <span>System Online</span>
+
+      </div>
+
+    </header>
+
+    <!-- Page Content -->
+    <section class="page-content">
+
+      <router-outlet></router-outlet>
+
+    </section>
+
+  </main>
+
+</div>
