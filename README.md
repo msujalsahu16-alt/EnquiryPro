@@ -160,3 +160,9 @@ GitHub: [msujalsahu16-alt](https://github.com/msujalsahu16-alt)
 ---
 
 *EnquiryPro – Simplifying Customer Enquiry Management.*
+
+## Application Screenshots
+
+### Dashboard
+
+![EnquiryPro Dashboard](screenshots/dashboard.png)
