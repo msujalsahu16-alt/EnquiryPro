@@ -174,3 +174,7 @@ GitHub: [msujalsahu16-alt](https://github.com/msujalsahu16-alt)
 ### Services Page
 
 ![EnquiryPro Services](screenshots/services.png)
+
+### Enquiries Page
+
+![EnquiryPro Enquiries](screenshots/enquiries.png)
