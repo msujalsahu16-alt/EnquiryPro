@@ -11,7 +11,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 // JWT Authentication Configuration
 var jwtSettings = builder.Configuration.GetSection("Jwt");
-
 var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
 
 builder.Services.AddAuthentication(options =>
@@ -30,16 +29,12 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-
         ValidIssuer = jwtSettings["Issuer"],
         ValidAudience = jwtSettings["Audience"],
-
         IssuerSigningKey = new SymmetricSecurityKey(key),
-
         ClockSkew = TimeSpan.Zero
     };
 });
-
 
 // Register services
 builder.Services.AddScoped<PasswordService>();
@@ -50,7 +45,10 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins(
+                  "http://localhost:4200",
+                  "https://enquirypro-ui.runasp.net"
+              )
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -65,10 +63,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddControllers();
 
 // Swagger configuration
-
 builder.Services.AddSwaggerGen(options =>
 {
-    // Define JWT Bearer authentication
     options.AddSecurityDefinition("bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -79,14 +75,12 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Enter your JWT token here."
     });
 
-    // Apply JWT authentication requirement
     options.AddSecurityRequirement(document =>
         new OpenApiSecurityRequirement
         {
             [new OpenApiSecuritySchemeReference("bearer", document)] = []
         });
 });
-
 
 var app = builder.Build();
 
@@ -98,13 +92,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseCors("AllowAngular");
-
 app.UseAuthentication();
-
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();

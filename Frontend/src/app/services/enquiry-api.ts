@@ -10,7 +10,7 @@ import { Enquiry } from '../models/enquiry.model';
 })
 export class EnquiryApi {
 
-  private apiUrl = 'https://localhost:7132/api/Enquiries';
+  private apiUrl = 'https://enquirypro.runasp.net/api/Enquiries';
 
   constructor(private http: HttpClient) { }
 

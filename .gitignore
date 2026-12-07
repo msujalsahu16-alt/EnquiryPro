@@ -36,3 +36,4 @@
 .idea/
 .DS_Store
 Thumbs.db
+**/Properties/PublishProfiles/*.pubxml

@@ -43,7 +43,7 @@ export interface RegisterResponse {
 })
 export class AuthService {
 
-  private apiUrl = 'https://localhost:7132/api/Auth';
+  private apiUrl = 'https://enquirypro.runasp.net/api/Auth';
 
   constructor(private http: HttpClient) { }
 
