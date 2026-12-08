@@ -2,6 +2,12 @@
 
 A full-stack Enquiry Management System built using **ASP.NET Core Web API, Angular, and Microsoft SQL Server**. EnquiryPro helps organizations manage customer enquiries, track their status, and manage staff access through role-based authentication.
 
+## Live Demo
+
+**Live Application:** https://enquirypro-ui.runasp.net
+
+**GitHub Repository:** https://github.com/msujalsahu16-alt/EnquiryPro
+
 ## Features
 
 ### Enquiry Management
@@ -70,7 +76,7 @@ EnquiryPro/
 
 Install the following before running the project:
 
-- .NET SDK compatible with the backend project.
+- .NET 10 SDK.
 - Node.js and npm.
 - Angular CLI.
 - Microsoft SQL Server.
@@ -87,7 +93,7 @@ cd EnquiryPro
 
 ### 2. Configure the Database
 
-Open the backend project and update the `DefaultConnection` connection string in `appsettings.json` according to your SQL Server setup.
+Open the backend project and configure the `DefaultConnection` connection string according to your local SQL Server setup.
 
 ### 3. Configure JWT Settings
 
@@ -97,7 +103,7 @@ Configure the following JWT settings using .NET User Secrets or environment vari
 - `Jwt:Issuer`
 - `Jwt:Audience`
 
-Never commit your actual JWT signing key or other secrets to GitHub.
+Never commit your actual JWT signing key, database passwords, or other secrets to GitHub.
 
 ### 4. Run the Backend
 
@@ -132,6 +138,8 @@ Open the application:
 
 `http://localhost:4200`
 
+**Note:** Configure the Angular API service URLs to point to your locally running backend before testing the application locally.
+
 ## User Roles
 
 | Feature | Admin | Staff |
@@ -147,7 +155,6 @@ Open the application:
 
 ## Future Improvements
 
-- Deploy the application to cloud hosting.
 - Add automated testing.
 - Improve reporting and analytics.
 
@@ -155,7 +162,8 @@ Open the application:
 
 **Sujal Sahu**
 
-GitHub: [msujalsahu16-alt](https://github.com/msujalsahu16-alt)
+- **GitHub:** https://github.com/msujalsahu16-alt
+- **LinkedIn:** https://www.linkedin.com/in/sujal-sahu-0ba5a125b
 
 ---
 
